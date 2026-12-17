@@ -13,20 +13,12 @@ class TopKioskBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.85),
-        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
-        border: const Border(
-          bottom: BorderSide(color: Color(0xFFFDE68A), width: 2),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      decoration: const BoxDecoration(
+        color: AppColors.canvasCream,
+        border: Border(
+          bottom: BorderSide(color: AppColors.borderWarm, width: 1.5),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: SafeArea(
         bottom: false,
@@ -36,81 +28,98 @@ class TopKioskBar extends StatelessWidget {
             final profile = UserProfileService();
             return Row(
               children: [
-                // Avatar with tap to edit profile
-                BouncyCard(
-                  onTap: () => UserProfileDialog.show(context),
-                  child: Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFEF3C7),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.sunnyYellow, width: 2.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.amber.withOpacity(0.3),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
+                // Avatar with toddler-safe 48dp tap target to edit profile
+                Semantics(
+                  button: true,
+                  label: 'Ubah profil ${profile.displayName}',
+                  child: BouncyCard(
+                    onTap: () => UserProfileDialog.show(context),
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: AppColors.honeySoft,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.honeyBorder,
+                          width: 2.5,
                         ),
-                      ],
-                    ),
-                    child: ClipOval(
-                      child: _buildAvatar(profile.photoPath),
+                      ),
+                      child: ClipOval(
+                        child: _buildAvatar(profile.photoPath),
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Text(
-                        'DUNIA CERIA',
+                        'Dunia Anak Ceria',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFF0369A1),
-                          letterSpacing: 1.2,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.storybookTeal,
                         ),
                       ),
                       Text(
-                        'Halo, ${profile.displayName}! ✨',
+                        'Halo, ${profile.displayName}!',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          color: AppColors.warmAmber,
-                          height: 1.1,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textDark,
+                          height: 1.15,
                         ),
                       ),
                     ],
                   ),
                 ),
-                BouncyCard(
-                  onTap: () => ParentalGateDialog.show(context),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFEF3C7),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.sunnyYellow, width: 1.5),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text('🛡️', style: TextStyle(fontSize: 14)),
-                        SizedBox(width: 4),
-                        Text(
-                          'Orang Tua',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF92400E),
-                          ),
+                const SizedBox(width: 8),
+                Semantics(
+                  button: true,
+                  label: 'Buka pengaturan orang tua',
+                  child: BouncyCard(
+                    onTap: () => ParentalGateDialog.show(context),
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.honeySoft,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: AppColors.honeyBorder,
+                          width: 1.5,
                         ),
-                      ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SvgPicture.asset(
+                            'assets/icons/ui/ic_shield.svg',
+                            width: 18,
+                            height: 18,
+                          ),
+                          const SizedBox(width: 6),
+                          const Text(
+                            'Orang Tua',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.honeyInk,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -126,25 +135,37 @@ class TopKioskBar extends StatelessWidget {
     if (UserProfileService.isLocalFile(photoPath)) {
       return Image.file(
         File(photoPath),
-        width: 44,
-        height: 44,
+        width: 48,
+        height: 48,
         fit: BoxFit.cover,
+      );
+    }
+
+    final presetAsset = UserProfileService.getPresetAssetPath(photoPath);
+    if (presetAsset != null) {
+      return Padding(
+        padding: const EdgeInsets.all(5),
+        child: Image.asset(
+          presetAsset,
+          width: 38,
+          height: 38,
+          fit: BoxFit.contain,
+        ),
       );
     }
 
     final emoji = UserProfileService.getPresetEmoji(photoPath);
     if (emoji != null) {
       return Center(
-        child: Text(emoji, style: const TextStyle(fontSize: 22)),
+        child: Text(emoji, style: const TextStyle(fontSize: 24)),
       );
     }
 
     return SvgPicture.asset(
       'assets/icons/app_icon.svg',
-      width: 44,
-      height: 44,
+      width: 48,
+      height: 48,
       fit: BoxFit.cover,
     );
   }
 }
-

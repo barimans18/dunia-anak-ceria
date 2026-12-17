@@ -50,14 +50,24 @@ class UserProfileService extends ChangeNotifier {
 
   /// Preset avatar yang tersedia untuk dipilih langsung
   static const List<Map<String, String>> presetAvatars = [
+    {'id': 'avatar_cat', 'emoji': '🐱', 'label': 'Kucing', 'asset': 'assets/images/animals/cat.webp'},
+    {'id': 'avatar_lion', 'emoji': '🦁', 'label': 'Singa', 'asset': 'assets/images/animals/lion.webp'},
+    {'id': 'avatar_rabbit', 'emoji': '🐰', 'label': 'Kelinci', 'asset': 'assets/images/animals/rabbit.webp'},
+    {'id': 'avatar_dog', 'emoji': '🐶', 'label': 'Anjing', 'asset': 'assets/images/animals/dog.webp'},
+    {'id': 'avatar_rocket', 'emoji': '🚀', 'label': 'Roket', 'asset': 'assets/images/vehicles/rocket.webp'},
     {'id': 'avatar_bear', 'emoji': '🐻', 'label': 'Beruang'},
-    {'id': 'avatar_lion', 'emoji': '🦁', 'label': 'Singa'},
-    {'id': 'avatar_cat', 'emoji': '🐱', 'label': 'Kucing'},
-    {'id': 'avatar_rabbit', 'emoji': '🐰', 'label': 'Kelinci'},
     {'id': 'avatar_boy', 'emoji': '👦', 'label': 'Jagoan'},
     {'id': 'avatar_girl', 'emoji': '👧', 'label': 'Putri'},
-    {'id': 'avatar_rocket', 'emoji': '🚀', 'label': 'Astronot'},
   ];
+
+  static String? getPresetAssetPath(String photoPath) {
+    for (final item in presetAvatars) {
+      if (item['id'] == photoPath) {
+        return item['asset'];
+      }
+    }
+    return null;
+  }
 
   /// Helper untuk mengecek apakah path adalah file gambar lokal
   static bool isLocalFile(String path) {

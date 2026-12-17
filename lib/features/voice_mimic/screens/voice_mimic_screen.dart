@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/audio_recorder_service.dart';
 import '../../../core/services/saved_voice_service.dart';
@@ -11,17 +12,21 @@ class VoiceEffect {
   final String id;
   final String name;
   final String subtitle;
-  final String icon;
+  final String? assetPath;
+  final String fallbackEmoji;
   final double pitch;
   final Color color;
+  final Color softTint;
 
   const VoiceEffect({
     required this.id,
     required this.name,
     required this.subtitle,
-    required this.icon,
+    this.assetPath,
+    required this.fallbackEmoji,
     required this.pitch,
     required this.color,
+    required this.softTint,
   });
 }
 
@@ -33,7 +38,8 @@ class VoiceMimicScreen extends StatefulWidget {
   State<VoiceMimicScreen> createState() => _VoiceMimicScreenState();
 }
 
-class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerProviderStateMixin {
+class _VoiceMimicScreenState extends State<VoiceMimicScreen>
+    with SingleTickerProviderStateMixin {
   final AudioRecorderService _recorderService = AudioRecorderService();
   final SavedVoiceService _savedVoiceService = SavedVoiceService();
 
@@ -54,41 +60,51 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
       id: 'normal',
       name: 'Suara Asli',
       subtitle: 'Suara manis kamu',
-      icon: '🎤',
+      assetPath: 'assets/icons/ui/nav_voice.svg',
+      fallbackEmoji: '🎤',
       pitch: 1.0,
-      color: Color(0xFF10B981),
+      color: AppColors.storybookTeal,
+      softTint: AppColors.storybookTealSoft,
     ),
     VoiceEffect(
       id: 'rabbit',
       name: 'Kelinci Lincah',
-      subtitle: 'Cepat & lucu',
-      icon: '🐰',
+      subtitle: 'Cepat dan ceria',
+      assetPath: 'assets/images/animals/rabbit.webp',
+      fallbackEmoji: '🐰',
       pitch: 1.45,
-      color: Color(0xFFEC4899),
+      color: AppColors.storyBerry,
+      softTint: AppColors.storyBerrySoft,
     ),
     VoiceEffect(
       id: 'chipmunk',
-      name: 'Tupai Cempreng',
-      subtitle: 'Kartun imut',
-      icon: '🐿️',
+      name: 'Lebah Mungil',
+      subtitle: 'Tinggi dan lucu',
+      assetPath: 'assets/images/animals/bee.webp',
+      fallbackEmoji: '🐝',
       pitch: 1.75,
-      color: Color(0xFFF59E0B),
+      color: AppColors.honeyInk,
+      softTint: AppColors.honeySoft,
     ),
     VoiceEffect(
       id: 'robot',
-      name: 'Robot Raksasa',
-      subtitle: 'Berat & dalam',
-      icon: '🤖',
+      name: 'Gajah Besar',
+      subtitle: 'Berat dan dalam',
+      assetPath: 'assets/images/animals/elephant.webp',
+      fallbackEmoji: '🐘',
       pitch: 0.70,
-      color: Color(0xFF6366F1),
+      color: AppColors.daylightSky,
+      softTint: AppColors.daylightSkySoft,
     ),
     VoiceEffect(
       id: 'cat',
       name: 'Kucing Manja',
       subtitle: 'Lembut menggemaskan',
-      icon: '🐱',
+      assetPath: 'assets/images/animals/cat.webp',
+      fallbackEmoji: '🐱',
       pitch: 1.25,
-      color: Color(0xFFFB923C),
+      color: AppColors.plumInk,
+      softTint: AppColors.plumSoft,
     ),
   ];
 
@@ -97,10 +113,11 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
     super.initState();
     _savedVoiceService.loadRecordings();
     _savedVoiceService.addListener(_onSavedVoiceUpdate);
+    // Do NOT loop when idle (R-19): pulse runs only while actively recording.
     _pulseController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 900),
-    )..repeat(reverse: true);
+      duration: const Duration(milliseconds: 850),
+    );
   }
 
   void _onSavedVoiceUpdate() {
@@ -113,20 +130,11 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
     _recordTimer?.cancel();
     _pulseController.dispose();
 
-    // Hapus file sementara jika user keluar tanpa menyimpan
     if (!_isCurrentFileSaved) {
       _recorderService.clearTemporaryFiles();
     }
     _recorderService.dispose();
     super.dispose();
-  }
-
-  void _handleBack() {
-    _recorderService.stopPlayback();
-    if (!_isCurrentFileSaved) {
-      _recorderService.clearTemporaryFiles();
-    }
-    widget.onBack();
   }
 
   Future<void> _toggleRecord() async {
@@ -138,13 +146,15 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
         _playingSavedVoiceId = null;
       });
 
-      // Bersihkan file sementara sebelumnya jika belum disimpan
       if (!_isCurrentFileSaved) {
         await _recorderService.clearTemporaryFiles();
       }
 
       final success = await _recorderService.startRecording();
       if (success) {
+        if (mounted && !MediaQuery.disableAnimationsOf(context)) {
+          _pulseController.repeat(reverse: true);
+        }
         setState(() {
           _isRecording = true;
           _hasRecordedFile = false;
@@ -175,6 +185,9 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
     } else {
       _recordTimer?.cancel();
       _recordTimer = null;
+      _pulseController.stop();
+      _pulseController.reset();
+
       await HapticFeedback.mediumImpact();
       final recordedDuration = _recordSeconds;
       final path = await _recorderService.stopRecording();
@@ -196,7 +209,7 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Suara belum terdengar, coba rekam lebih dekat ya!'),
-              backgroundColor: Colors.orange,
+              backgroundColor: AppColors.honeyInk,
             ),
           );
         }
@@ -213,19 +226,20 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
       barrierDismissible: false,
       builder: (ctx) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          backgroundColor: AppColors.cardBg,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(26),
+            side: const BorderSide(color: AppColors.honeyBorder, width: 2),
+          ),
           titlePadding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
           contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-          title: Row(
-            children: const [
-              Text('🎉 ', style: TextStyle(fontSize: 22)),
-              Expanded(
-                child: Text(
-                  'Simpan Rekaman Ini?',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
-                ),
-              ),
-            ],
+          title: const Text(
+            'Simpan Rekaman Ini?',
+            style: TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textDark,
+            ),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -233,41 +247,58 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
             children: [
               Text(
                 'Durasi: 00:${duration.toString().padLeft(2, '0')} detik',
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.textMedium),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textMedium,
+                ),
               ),
               const SizedBox(height: 14),
               const Text(
-                'Nama Rekaman:',
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.black87),
+                'Nama Rekaman',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textDark,
+                ),
               ),
               const SizedBox(height: 6),
               TextField(
                 controller: textController,
                 autofocus: true,
                 decoration: InputDecoration(
-                  hintText: 'Misal: Suara Kucing, Halo Ibu...',
-                  prefixIcon: const Icon(Icons.mic, color: AppColors.warmAmber),
+                  hintText: 'Contoh: Suara Kucing, Halo Ibu',
+                  prefixIcon: const Icon(
+                    Icons.mic_rounded,
+                    color: AppColors.storybookTeal,
+                  ),
                   filled: true,
-                  fillColor: Colors.amber.shade50.withOpacity(0.6),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  fillColor: AppColors.canvasCream,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide(color: Colors.amber.shade300),
+                    borderSide: const BorderSide(color: AppColors.borderWarm),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide(color: Colors.amber.shade300),
+                    borderSide: const BorderSide(color: AppColors.borderWarm),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
-                    borderSide: const BorderSide(color: AppColors.warmAmber, width: 2),
+                    borderSide: const BorderSide(
+                      color: AppColors.storybookTeal,
+                      width: 2,
+                    ),
                   ),
                 ),
               ),
               const SizedBox(height: 10),
               const Text(
-                '💡 Pilih "Lewati" jika hanya ingin coba suara lucu tanpa menyimpan ke HP.',
-                style: TextStyle(fontSize: 11, color: Colors.black54),
+                'Pilih "Coba Dulu" jika hanya ingin bermain efek suara tanpa menyimpan.',
+                style: TextStyle(fontSize: 12, color: AppColors.textMedium),
               ),
             ],
           ),
@@ -275,8 +306,9 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
           actions: [
             TextButton(
               style: TextButton.styleFrom(
-                foregroundColor: Colors.grey.shade700,
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                minimumSize: const Size(48, 48),
+                foregroundColor: AppColors.textMedium,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
               ),
               onPressed: () {
                 Navigator.pop(ctx);
@@ -286,22 +318,32 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
                 });
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Kamu bisa langsung coba suara lucu di bawah!'),
+                    content: Text('Kamu bisa langsung coba nada lucu di bawah!'),
                     duration: Duration(seconds: 2),
                   ),
                 );
               },
-              child: const Text('Lewati / Coba Dulu', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: const Text(
+                'Coba Dulu',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
             ),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.emeraldGreen,
+                minimumSize: const Size(48, 48),
+                backgroundColor: AppColors.storybookTeal,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
               ),
-              icon: const Icon(Icons.bookmark_add, size: 18),
-              label: const Text('Simpan', style: TextStyle(fontWeight: FontWeight.w900)),
+              icon: const Icon(Icons.bookmark_add_rounded, size: 18),
+              label: const Text(
+                'Simpan',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
               onPressed: () async {
                 final title = textController.text.trim();
                 final saved = await _savedVoiceService.saveRecording(
@@ -315,14 +357,13 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
                   setState(() {
                     _isCurrentFileSaved = true;
                     _currentVoiceTitle = saved.title;
-                    // Aktifkan file yang baru disimpan
                     _recorderService.setActiveRecordingPath(saved.filePath);
                   });
                   if (mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('✨ Berhasil disimpan sebagai "${saved.title}"!'),
-                        backgroundColor: AppColors.emeraldGreen,
+                        content: Text('Berhasil disimpan sebagai "${saved.title}"'),
+                        backgroundColor: AppColors.storybookTeal,
                       ),
                     );
                   }
@@ -338,9 +379,7 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
   Future<void> _playVariant(VoiceEffect effect) async {
     if (_playingVariantId == effect.id) {
       await _recorderService.stopPlayback();
-      setState(() {
-        _playingVariantId = null;
-      });
+      setState(() => _playingVariantId = null);
       return;
     }
 
@@ -354,9 +393,7 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
       pitchFactor: effect.pitch,
       onComplete: () {
         if (mounted) {
-          setState(() {
-            _playingVariantId = null;
-          });
+          setState(() => _playingVariantId = null);
         }
       },
     );
@@ -365,9 +402,7 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
   Future<void> _playSavedVoice(SavedVoiceModel recording) async {
     if (_playingSavedVoiceId == recording.id) {
       await _recorderService.stopPlayback();
-      setState(() {
-        _playingSavedVoiceId = null;
-      });
+      setState(() => _playingSavedVoiceId = null);
       return;
     }
 
@@ -382,9 +417,7 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
       pitchFactor: 1.0,
       onComplete: () {
         if (mounted) {
-          setState(() {
-            _playingSavedVoiceId = null;
-          });
+          setState(() => _playingSavedVoiceId = null);
         }
       },
     );
@@ -405,8 +438,8 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Suara "${recording.title}" siap diubah di Studio! 🎙️'),
-        backgroundColor: AppColors.warmAmber,
+        content: Text('Suara "${recording.title}" siap diubah di Studio!'),
+        backgroundColor: AppColors.storybookTeal,
         duration: const Duration(seconds: 2),
       ),
     );
@@ -416,19 +449,30 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Hapus Rekaman?', style: TextStyle(fontWeight: FontWeight.w900)),
-        content: Text('Rekaman "${recording.title}" akan dihapus permanen dari HP kamu.'),
+        backgroundColor: AppColors.cardBg,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: const Text(
+          'Hapus Rekaman?',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+        content: Text(
+          'Rekaman "${recording.title}" akan dihapus permanen dari perangkat ini.',
+        ),
         actions: [
           TextButton(
+            style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
             onPressed: () => Navigator.pop(ctx, false),
             child: const Text('Batal'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              minimumSize: const Size(48, 48),
+              backgroundColor: AppColors.rubyRed,
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Hapus'),
@@ -452,254 +496,259 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        // Header
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-          child: Row(
-            children: [
-              GestureDetector(
-                onTap: _handleBack,
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: Colors.amber.shade300),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: const Text('⬅️', style: TextStyle(fontSize: 16)),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
-                    Text(
-                      'Studio Tirukan Suara 🎙️',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF0F172A),
-                      ),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Clean top-level tab heading (no redundant back button)
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Studio Suaraku',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textDark,
                     ),
-                    Text(
-                      'Rekam suara, pilih karakter lucu, dan simpan!',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black54,
-                      ),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    'Rekam suaramu, pilih karakter lucu, dan simpan',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.textMedium,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Segmented Tabs (>= 48dp height)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceSand,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppColors.borderWarm, width: 1.5),
+                ),
+                child: Row(
+                  children: [
+                    _buildSegmentButton(index: 0, label: 'Studio Suara'),
+                    const SizedBox(width: 4),
+                    _buildSegmentButton(
+                      index: 1,
+                      label: 'Koleksiku (${_savedVoiceService.recordings.length})',
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
-        ),
+            ),
 
-        // Navigation Tabs (Studio vs Koleksi Suara)
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-          child: Container(
-            padding: const EdgeInsets.all(4),
+            Expanded(
+              child:
+                  _selectedTab == 0 ? _buildStudioTab() : _buildSavedVoicesTab(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSegmentButton({required int index, required String label}) {
+    final isSelected = _selectedTab == index;
+
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        label: label,
+        child: BouncyCard(
+          onTap: () {
+            SoundEngine().playClick();
+            _recorderService.stopPlayback();
+            setState(() {
+              _selectedTab = index;
+              _playingSavedVoiceId = null;
+              _playingVariantId = null;
+            });
+          },
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.amber.shade200),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.03),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+              color: isSelected ? AppColors.cardBg : Colors.transparent,
+              borderRadius: BorderRadius.circular(14),
+              border: isSelected
+                  ? Border.all(color: AppColors.honeyBorder, width: 1.5)
+                  : null,
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () {
-                      _recorderService.stopPlayback();
-                      setState(() {
-                        _selectedTab = 0;
-                        _playingSavedVoiceId = null;
-                        _playingVariantId = null;
-                      });
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      decoration: BoxDecoration(
-                        color: _selectedTab == 0 ? AppColors.warmAmber : Colors.transparent,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Center(
-                        child: Text(
-                          '🎙️ Studio Suara',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
-                            color: _selectedTab == 0 ? Colors.white : Colors.black87,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+            child: Center(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  color: isSelected ? AppColors.honeyInk : AppColors.textMedium,
                 ),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: () {
-                      _recorderService.stopPlayback();
-                      setState(() {
-                        _selectedTab = 1;
-                        _playingSavedVoiceId = null;
-                        _playingVariantId = null;
-                      });
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      decoration: BoxDecoration(
-                        color: _selectedTab == 1 ? AppColors.warmAmber : Colors.transparent,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Center(
-                        child: Text(
-                          '📂 Koleksiku (${_savedVoiceService.recordings.length})',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
-                            color: _selectedTab == 1 ? Colors.white : Colors.black87,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
-
-        // Body Content
-        Expanded(
-          child: _selectedTab == 0 ? _buildStudioTab() : _buildSavedVoicesTab(),
-        ),
-      ],
+      ),
     );
   }
 
   Widget _buildStudioTab() {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       child: Column(
         children: [
-          const SizedBox(height: 8),
-
-          // Animated Big Mic Button
-          AnimatedBuilder(
-            animation: _pulseController,
-            builder: (context, child) {
-              final scale = _isRecording ? (1.0 + _pulseController.value * 0.12) : 1.0;
-              return Transform.scale(
-                scale: scale,
-                child: BouncyCard(
-                  onTap: _toggleRecord,
-                  child: Container(
-                    width: _hasRecordedFile ? 96 : 124,
-                    height: _hasRecordedFile ? 96 : 124,
+          // Focal Recording Stage Card
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            decoration: BoxDecoration(
+              color: AppColors.cardBg,
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(
+                color: _isRecording
+                    ? AppColors.rubyRed.withValues(alpha: 0.5)
+                    : AppColors.borderWarm,
+                width: 2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.textDark.withValues(alpha: 0.05),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                AnimatedBuilder(
+                  animation: _pulseController,
+                  builder: (context, child) {
+                    final scale =
+                        _isRecording ? (1.0 + _pulseController.value * 0.09) : 1.0;
+                    return Transform.scale(
+                      scale: scale,
+                      child: Semantics(
+                        button: true,
+                        label: _isRecording
+                            ? 'Hentikan rekaman'
+                            : 'Mulai merekam suara',
+                        child: BouncyCard(
+                          onTap: _toggleRecord,
+                          child: Container(
+                            width: _hasRecordedFile ? 96 : 120,
+                            height: _hasRecordedFile ? 96 : 120,
+                            decoration: BoxDecoration(
+                              color: _isRecording
+                                  ? AppColors.rubyRed
+                                  : AppColors.honeyAccent,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: _isRecording
+                                    ? AppColors.storyBerrySoft
+                                    : AppColors.honeySoft,
+                                width: 6,
+                              ),
+                            ),
+                            child: Center(
+                              child: _isRecording
+                                  ? const Icon(
+                                      Icons.stop_rounded,
+                                      size: 46,
+                                      color: Colors.white,
+                                    )
+                                  : SvgPicture.asset(
+                                      'assets/icons/ui/nav_voice.svg',
+                                      width: _hasRecordedFile ? 44 : 54,
+                                      height: _hasRecordedFile ? 44 : 54,
+                                    ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 14),
+                if (_isRecording)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
-                      color: _isRecording ? Colors.red.shade500 : AppColors.warmAmber,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 4),
-                      boxShadow: [
-                        BoxShadow(
-                          color: (_isRecording ? Colors.red : AppColors.warmAmber).withOpacity(0.4),
-                          blurRadius: _isRecording ? 24 : 12,
-                          spreadRadius: _isRecording ? 6 : 2,
+                      color: AppColors.storyBerrySoft,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 9,
+                          height: 9,
+                          decoration: const BoxDecoration(
+                            color: AppColors.rubyRed,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Merekam... 00:${_recordSeconds.toString().padLeft(2, '0')}',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.storyBerry,
+                          ),
                         ),
                       ],
                     ),
-                    child: Center(
-                      child: Text(
-                        _isRecording ? '⏹️' : '🎤',
-                        style: TextStyle(fontSize: _hasRecordedFile ? 42 : 52),
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-
-          const SizedBox(height: 12),
-
-          // Live Recording Counter / Status
-          if (_isRecording)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.red.shade50,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.red.shade200),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: Colors.red,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
+                  )
+                else
                   Text(
-                    'Merekam... 00:${_recordSeconds.toString().padLeft(2, '0')}',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.red.shade700,
+                    _hasRecordedFile
+                        ? 'Ketuk mikrofon untuk rekam ulang'
+                        : 'Ketuk mikrofon untuk mulai bicara',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textDark,
                     ),
                   ),
-                ],
-              ),
-            )
-          else
-            Text(
-              _hasRecordedFile ? 'Tekan mic untuk rekam ulang' : 'Tekan untuk Mulai Bicara',
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textDark,
-              ),
+              ],
             ),
+          ),
 
           const SizedBox(height: 16),
 
           // Active Voice Banner & Voice Changer Cards
           if (_hasRecordedFile && !_isRecording) ...[
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
-                color: Colors.amber.shade50,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: Colors.amber.shade200),
+                color: AppColors.honeySoft,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.honeyBorder, width: 1.5),
               ),
               child: Row(
                 children: [
-                  const Text('✨ ', style: TextStyle(fontSize: 18)),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -709,32 +758,40 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFFB45309),
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.honeyInk,
                           ),
                         ),
+                        const SizedBox(height: 2),
                         Text(
                           _isCurrentFileSaved
-                              ? 'Tersimpan permanen di HP kamu'
-                              : 'File sementara (dihapus saat keluar)',
-                          style: TextStyle(
-                            fontSize: 10,
+                              ? 'Tersimpan di perangkat ini'
+                              : 'Sementara (dihapus saat keluar)',
+                          style: const TextStyle(
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: _isCurrentFileSaved ? AppColors.emeraldGreen : Colors.orange.shade800,
+                            color: AppColors.textMedium,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  if (!_isCurrentFileSaved && _recorderService.lastRecordedPath != null)
+                  if (!_isCurrentFileSaved &&
+                      _recorderService.lastRecordedPath != null)
                     TextButton.icon(
                       style: TextButton.styleFrom(
-                        visualDensity: VisualDensity.compact,
-                        foregroundColor: AppColors.emeraldGreen,
+                        minimumSize: const Size(48, 44),
+                        foregroundColor: AppColors.storybookTeal,
                       ),
-                      icon: const Icon(Icons.bookmark_add_outlined, size: 16),
-                      label: const Text('Simpan', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                      icon: const Icon(Icons.bookmark_add_rounded, size: 18),
+                      label: const Text(
+                        'Simpan',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                       onPressed: () {
                         _showSaveOrSkipDialog(
                           _recorderService.lastRecordedPath!,
@@ -748,107 +805,118 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
 
             const SizedBox(height: 12),
 
-            // Voice Effects Cards
             Column(
               children: _effects.map((effect) {
                 final isPlaying = _playingVariantId == effect.id;
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: BouncyCard(
-                    onTap: () => _playVariant(effect),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: isPlaying ? effect.color : Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: isPlaying ? Colors.white : effect.color.withOpacity(0.35),
-                          width: isPlaying ? 2.5 : 1.5,
+                  child: Semantics(
+                    button: true,
+                    selected: isPlaying,
+                    label: '${effect.name}, ${effect.subtitle}',
+                    child: BouncyCard(
+                      onTap: () => _playVariant(effect),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: effect.color.withOpacity(isPlaying ? 0.35 : 0.08),
-                            blurRadius: isPlaying ? 12 : 6,
-                            offset: const Offset(0, 3),
+                        decoration: BoxDecoration(
+                          color: isPlaying ? effect.color : AppColors.cardBg,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: isPlaying
+                                ? effect.color
+                                : AppColors.borderWarm,
+                            width: isPlaying ? 2 : 1.5,
                           ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          // Character Emoji Circle
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: isPlaying ? Colors.white.withOpacity(0.25) : effect.color.withOpacity(0.12),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: Text(
-                                effect.icon,
-                                style: const TextStyle(fontSize: 26),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 50,
+                              height: 50,
+                              decoration: BoxDecoration(
+                                color: isPlaying
+                                    ? Colors.white.withValues(alpha: 0.22)
+                                    : effect.softTint,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Center(
+                                child: _buildEffectArtwork(effect),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 14),
-
-                          // Title & Subtitle
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  effect.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w900,
-                                    color: isPlaying ? Colors.white : const Color(0xFF0F172A),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    effect.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: isPlaying
+                                          ? Colors.white
+                                          : AppColors.textDark,
+                                    ),
                                   ),
-                                ),
-                                Text(
-                                  effect.subtitle,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: isPlaying ? Colors.white.withOpacity(0.85) : Colors.black54,
+                                  Text(
+                                    effect.subtitle,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: isPlaying
+                                          ? Colors.white.withValues(alpha: 0.9)
+                                          : AppColors.textMedium,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-
-                          // Play / Stop Action Badge
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                            decoration: BoxDecoration(
-                              color: isPlaying ? Colors.white : effect.color,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  isPlaying ? '⏹️' : '▶️',
-                                  style: const TextStyle(fontSize: 13),
-                                ),
-                                const SizedBox(width: 5),
-                                Text(
-                                  isPlaying ? 'Stop' : 'Putar',
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w900,
-                                    color: isPlaying ? effect.color : Colors.white,
+                            const SizedBox(width: 8),
+                            Container(
+                              constraints: const BoxConstraints(minHeight: 40),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isPlaying ? Colors.white : effect.color,
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    isPlaying
+                                        ? Icons.stop_rounded
+                                        : Icons.play_arrow_rounded,
+                                    size: 18,
+                                    color:
+                                        isPlaying ? effect.color : Colors.white,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    isPlaying ? 'Stop' : 'Putar',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: isPlaying
+                                          ? effect.color
+                                          : Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -857,27 +925,40 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
             ),
           ],
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
 
-          // Info Footer
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.85),
-              borderRadius: BorderRadius.circular(16),
+              color: AppColors.surfaceSand,
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Text(
               _isCurrentFileSaved
-                  ? '🔒 Suara tersimpan aman di HP kamu, tanpa kuota internet!'
-                  : '🔒 File sementara akan otomatis dihapus saat kamu keluar dari layar ini.',
+                  ? 'Suara tersimpan aman secara lokal di perangkat ini.'
+                  : 'Rekaman sementara otomatis dihapus saat keluar, kecuali kamu simpan.',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.textMedium),
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textMedium,
+              ),
             ),
           ),
-          const SizedBox(height: 16),
         ],
       ),
     );
+  }
+
+  Widget _buildEffectArtwork(VoiceEffect effect) {
+    final path = effect.assetPath;
+    if (path != null) {
+      if (path.endsWith('.svg')) {
+        return SvgPicture.asset(path, width: 30, height: 30);
+      }
+      return Image.asset(path, width: 34, height: 34, fit: BoxFit.contain);
+    }
+    return Text(effect.fallbackEmoji, style: const TextStyle(fontSize: 26));
   }
 
   Widget _buildSavedVoicesTab() {
@@ -885,51 +966,65 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
     if (list.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(32),
+          padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 90,
-                height: 90,
-                decoration: BoxDecoration(
-                  color: Colors.amber.shade100,
+                width: 84,
+                height: 84,
+                decoration: const BoxDecoration(
+                  color: AppColors.honeySoft,
                   shape: BoxShape.circle,
                 ),
-                child: const Center(
-                  child: Text('📂', style: TextStyle(fontSize: 42)),
+                child: Center(
+                  child: SvgPicture.asset(
+                    'assets/icons/ui/nav_voice.svg',
+                    width: 40,
+                    height: 40,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
               const Text(
                 'Belum Ada Rekaman Tersimpan',
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF0F172A),
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textDark,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               const Text(
-                'Rekam suaramu di Studio, lalu pilih "Simpan" agar bisa diputar lagi kapan saja!',
+                'Rekam suaramu di Studio lalu tekan Simpan agar bisa diputar kapan saja.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: Colors.black54),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppColors.textMedium,
+                ),
               ),
               const SizedBox(height: 20),
-              ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.warmAmber,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              SizedBox(
+                height: 48,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.honeyAccent,
+                    foregroundColor: AppColors.cocoaInk,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 22),
+                  ),
+                  onPressed: () => setState(() => _selectedTab = 0),
+                  child: const Text(
+                    'Mulai Rekam Suara',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-                icon: const Text('🎙️', style: TextStyle(fontSize: 16)),
-                label: const Text('Mulai Rekam Suara', style: TextStyle(fontWeight: FontWeight.w900)),
-                onPressed: () {
-                  setState(() {
-                    _selectedTab = 0;
-                  });
-                },
               ),
             ],
           ),
@@ -937,125 +1032,153 @@ class _VoiceMimicScreenState extends State<VoiceMimicScreen> with SingleTickerPr
       );
     }
 
-    return ListView.builder(
+    return ListView.separated(
       physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       itemCount: list.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final item = list[index];
         final isPlaying = _playingSavedVoiceId == item.id;
-        final dateStr = '${item.createdAt.day}/${item.createdAt.month}/${item.createdAt.year} ${item.createdAt.hour.toString().padLeft(2, '0')}:${item.createdAt.minute.toString().padLeft(2, '0')}';
+        final dateStr =
+            '${item.createdAt.day}/${item.createdAt.month}/${item.createdAt.year} '
+            '${item.createdAt.hour.toString().padLeft(2, '0')}:'
+            '${item.createdAt.minute.toString().padLeft(2, '0')}';
 
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: isPlaying ? AppColors.warmAmber : Colors.amber.shade100,
-                width: isPlaying ? 2 : 1.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: isPlaying ? AppColors.warmAmber.withOpacity(0.2) : Colors.black.withOpacity(0.04),
-                  blurRadius: isPlaying ? 8 : 4,
-                  offset: const Offset(0, 2),
-                ),
-              ],
+        return Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: AppColors.cardBg,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(
+              color: isPlaying ? AppColors.honeyStrong : AppColors.borderWarm,
+              width: isPlaying ? 2 : 1.5,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 42,
-                      height: 42,
-                      decoration: BoxDecoration(
-                        color: AppColors.warmAmber.withOpacity(0.15),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Center(
-                        child: Text('🎵', style: TextStyle(fontSize: 22)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.honeySoft,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Center(
+                      child: SvgPicture.asset(
+                        'assets/icons/ui/nav_voice.svg',
+                        width: 24,
+                        height: 24,
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                              color: Color(0xFF0F172A),
-                            ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textDark,
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '$dateStr • 00:${item.durationSeconds.toString().padLeft(2, '0')}s',
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.black54),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          '$dateStr · 00:${item.durationSeconds.toString().padLeft(2, '0')}s',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.textMedium,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      icon: const Icon(Icons.delete_outline, color: Colors.redAccent, size: 22),
-                      tooltip: 'Hapus Rekaman',
-                      onPressed: () => _confirmDeleteSavedVoice(item),
+                  ),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: AppColors.rubyRed,
+                      size: 22,
                     ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                const Divider(height: 1, thickness: 0.8),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    // Tombol Putar Langsung
-                    Expanded(
+                    tooltip: 'Hapus Rekaman',
+                    onPressed: () => _confirmDeleteSavedVoice(item),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 48,
                       child: OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: isPlaying ? Colors.red : AppColors.emeraldGreen,
-                          side: BorderSide(color: isPlaying ? Colors.red : AppColors.emeraldGreen),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          foregroundColor: isPlaying
+                              ? AppColors.rubyRed
+                              : AppColors.storybookTeal,
+                          side: BorderSide(
+                            color: isPlaying
+                                ? AppColors.rubyRed
+                                : AppColors.storybookTeal,
+                            width: 1.5,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
-                        icon: Text(isPlaying ? '⏹️' : '▶️', style: const TextStyle(fontSize: 13)),
+                        icon: Icon(
+                          isPlaying
+                              ? Icons.stop_rounded
+                              : Icons.play_arrow_rounded,
+                          size: 18,
+                        ),
                         label: Text(
                           isPlaying ? 'Stop' : 'Putar',
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         onPressed: () => _playSavedVoice(item),
                       ),
                     ),
-                    const SizedBox(width: 8),
-                    // Tombol Coba Suara Lucu di Studio
-                    Expanded(
-                      flex: 2,
-                      child: ElevatedButton.icon(
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 2,
+                    child: SizedBox(
+                      height: 48,
+                      child: ElevatedButton(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.warmAmber,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                        ),
-                        icon: const Text('🎭', style: TextStyle(fontSize: 13)),
-                        label: const Text(
-                          'Coba Suara Lucu',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900),
+                          backgroundColor: AppColors.honeyAccent,
+                          foregroundColor: AppColors.cocoaInk,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                         ),
                         onPressed: () => _loadSavedVoiceToStudio(item),
+                        child: const Text(
+                          'Ubah Nada di Studio',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+            ],
           ),
         );
       },

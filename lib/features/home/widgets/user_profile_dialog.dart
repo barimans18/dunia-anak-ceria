@@ -58,7 +58,7 @@ class _UserProfileDialogState extends State<UserProfileDialog> {
         });
       }
     } catch (e) {
-      debugPrint("Error picking image: $e");
+      debugPrint('Error picking image: $e');
     }
   }
 
@@ -66,6 +66,7 @@ class _UserProfileDialogState extends State<UserProfileDialog> {
     SoundEngine().playClick();
     showModalBottomSheet(
       context: context,
+      backgroundColor: AppColors.cardBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -76,21 +77,37 @@ class _UserProfileDialogState extends State<UserProfileDialog> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                'Pilih Sumber Foto 📸',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                'Pilih Sumber Foto',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textDark,
+                ),
               ),
               const SizedBox(height: 12),
               ListTile(
-                leading: const Icon(Icons.photo_library_rounded, color: AppColors.primarySky),
-                title: const Text('Buka Galeri Foto', style: TextStyle(fontWeight: FontWeight.w600)),
+                leading: const Icon(
+                  Icons.photo_library_rounded,
+                  color: AppColors.daylightSky,
+                ),
+                title: const Text(
+                  'Buka Galeri Foto',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickImage(ImageSource.gallery);
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.camera_alt_rounded, color: AppColors.warmAmber),
-                title: const Text('Gunakan Kamera', style: TextStyle(fontWeight: FontWeight.w600)),
+                leading: const Icon(
+                  Icons.camera_alt_rounded,
+                  color: AppColors.storybookTeal,
+                ),
+                title: const Text(
+                  'Gunakan Kamera',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
                 onTap: () {
                   Navigator.pop(ctx);
                   _pickImage(ImageSource.camera);
@@ -111,7 +128,9 @@ class _UserProfileDialogState extends State<UserProfileDialog> {
       return;
     }
     if (_selectedPhoto.isEmpty) {
-      setState(() => _errorMessage = 'Pilih foto atau salah satu karakter di bawah ya!');
+      setState(
+        () => _errorMessage = 'Pilih foto atau salah satu karakter di bawah ya!',
+      );
       SoundEngine().playPop();
       return;
     }
@@ -131,122 +150,156 @@ class _UserProfileDialogState extends State<UserProfileDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
+      backgroundColor: AppColors.cardBg,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(32),
-        side: const BorderSide(color: AppColors.sunnyYellow, width: 4),
+        borderRadius: BorderRadius.circular(28),
+        side: const BorderSide(color: AppColors.honeyBorder, width: 2),
       ),
       child: Container(
         padding: const EdgeInsets.all(22),
-        constraints: const BoxConstraints(maxWidth: 380),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
-        ),
+        constraints: const BoxConstraints(maxWidth: 400),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Header
               const Text(
-                'Halo Teman Ceria! ✨',
+                'Halo Teman Ceria!',
                 style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w900,
+                  fontSize: 21,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.textDark,
                 ),
               ),
               const SizedBox(height: 4),
               const Text(
-                'Yuk isi nama dan pilih fotomu agar belajarmu makin seru!',
+                'Isi nama panggilan dan pilih karakter favoritmu.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 11, color: AppColors.textMedium),
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.textMedium,
+                ),
               ),
               const SizedBox(height: 18),
 
-              // Avatar Circle Preview with Camera Badge
-              GestureDetector(
-                onTap: _showImageSourceSheet,
-                child: Stack(
-                  alignment: Alignment.bottomRight,
-                  children: [
-                    Container(
-                      width: 90,
-                      height: 90,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEF3C7),
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.sunnyYellow, width: 3.5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.amber.withOpacity(0.25),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
+              // Avatar Preview with Camera Badge
+              Semantics(
+                button: true,
+                label: 'Unggah foto profil',
+                child: GestureDetector(
+                  onTap: _showImageSourceSheet,
+                  child: Stack(
+                    alignment: Alignment.bottomRight,
+                    children: [
+                      Container(
+                        width: 92,
+                        height: 92,
+                        decoration: BoxDecoration(
+                          color: AppColors.honeySoft,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.honeyBorder,
+                            width: 3,
                           ),
-                        ],
+                        ),
+                        child: ClipOval(
+                          child: _buildAvatarPreview(),
+                        ),
                       ),
-                      child: ClipOval(
-                        child: _buildAvatarPreview(),
+                      Container(
+                        padding: const EdgeInsets.all(7),
+                        decoration: const BoxDecoration(
+                          color: AppColors.storybookTeal,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.camera_alt_rounded,
+                          color: Colors.white,
+                          size: 16,
+                        ),
                       ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: const BoxDecoration(
-                        color: AppColors.warmAmber,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(Icons.camera_alt, color: Colors.white, size: 16),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
               TextButton.icon(
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(48, 44),
+                  foregroundColor: AppColors.daylightSky,
+                ),
                 onPressed: _showImageSourceSheet,
-                icon: const Icon(Icons.add_photo_alternate_outlined, size: 16, color: Color(0xFF0284C7)),
+                icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
                 label: const Text(
-                  'Upload dari HP / Kamera',
-                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF0284C7)),
+                  'Unggah dari HP / Kamera',
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                 ),
               ),
 
               const SizedBox(height: 6),
               const Text(
-                'Atau pilih karakter favoritmu:',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.textDark),
+                'Atau pilih karakter:',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textDark,
+                ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
 
-              // Preset Avatars Selector
+              // Preset Avatars Selector (52x52dp toddler-safe targets)
               SizedBox(
-                height: 52,
+                height: 56,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: UserProfileService.presetAvatars.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  separatorBuilder: (_, __) => const SizedBox(width: 10),
                   itemBuilder: (context, index) {
                     final item = UserProfileService.presetAvatars[index];
                     final isSelected = _selectedPhoto == item['id'];
-                    return BouncyCard(
-                      onTap: () {
-                        SoundEngine().playClick();
-                        setState(() {
-                          _selectedPhoto = item['id']!;
-                          _errorMessage = null;
-                        });
-                      },
-                      child: Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFFFEF3C7) : Colors.grey.shade100,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isSelected ? AppColors.warmAmber : Colors.grey.shade300,
-                            width: isSelected ? 3 : 1.5,
+                    final assetPath = item['asset'];
+
+                    return Semantics(
+                      button: true,
+                      selected: isSelected,
+                      label: 'Karakter ${item['label']}',
+                      child: BouncyCard(
+                        onTap: () {
+                          SoundEngine().playClick();
+                          setState(() {
+                            _selectedPhoto = item['id']!;
+                            _errorMessage = null;
+                          });
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? AppColors.honeySoft
+                                : AppColors.surfaceSand,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: isSelected
+                                  ? AppColors.honeyStrong
+                                  : AppColors.borderWarm,
+                              width: isSelected ? 2.5 : 1.5,
+                            ),
                           ),
-                        ),
-                        child: Center(
-                          child: Text(item['emoji']!, style: const TextStyle(fontSize: 24)),
+                          child: Center(
+                            child: assetPath != null
+                                ? Image.asset(
+                                    assetPath,
+                                    width: 34,
+                                    height: 34,
+                                    fit: BoxFit.contain,
+                                  )
+                                : Text(
+                                    item['emoji']!,
+                                    style: const TextStyle(fontSize: 26),
+                                  ),
+                          ),
                         ),
                       ),
                     );
@@ -260,20 +313,44 @@ class _UserProfileDialogState extends State<UserProfileDialog> {
               TextField(
                 controller: _nameController,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.textDark),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textDark,
+                ),
                 decoration: InputDecoration(
                   hintText: 'Tulis nama panggilanmu...',
-                  hintStyle: TextStyle(fontSize: 13, color: Colors.grey.shade400, fontWeight: FontWeight.w600),
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                  hintStyle: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textMedium,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 16,
+                  ),
                   filled: true,
-                  fillColor: Colors.grey.shade50,
+                  fillColor: AppColors.canvasCream,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(18),
-                    borderSide: BorderSide(color: Colors.grey.shade300, width: 2),
+                    borderSide: const BorderSide(
+                      color: AppColors.borderWarm,
+                      width: 1.5,
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(18),
+                    borderSide: const BorderSide(
+                      color: AppColors.borderWarm,
+                      width: 1.5,
+                    ),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(18),
-                    borderSide: const BorderSide(color: AppColors.warmAmber, width: 2.5),
+                    borderSide: const BorderSide(
+                      color: AppColors.storybookTeal,
+                      width: 2,
+                    ),
                   ),
                 ),
               ),
@@ -282,47 +359,62 @@ class _UserProfileDialogState extends State<UserProfileDialog> {
                 const SizedBox(height: 8),
                 Text(
                   _errorMessage!,
-                  style: const TextStyle(fontSize: 11, color: Colors.red, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.rubyRed,
+                    fontWeight: FontWeight.w600,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ],
 
               const SizedBox(height: 20),
 
-              // Action Buttons
+              // Action Buttons (>= 48dp height, WCAG AA verified)
               Row(
                 children: [
                   Expanded(
-                    child: TextButton(
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      ),
-                      onPressed: () => Navigator.pop(context),
-                      child: Text(
-                        'Nanti Saja (Skip)',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.grey.shade600,
+                    child: SizedBox(
+                      height: 48,
+                      child: TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.textMedium,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text(
+                          'Nanti Saja',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 10),
                   Expanded(
-                    child: ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.warmAmber,
-                        foregroundColor: Colors.white,
-                        elevation: 2,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      ),
-                      onPressed: _save,
-                      child: const Text(
-                        'Simpan 🚀',
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+                    child: SizedBox(
+                      height: 48,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.honeyAccent,
+                          foregroundColor: AppColors.cocoaInk,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        onPressed: _save,
+                        child: const Text(
+                          'Simpan',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ),
                   ),
@@ -340,8 +432,20 @@ class _UserProfileDialogState extends State<UserProfileDialog> {
       return Image.file(
         File(_selectedPhoto),
         fit: BoxFit.cover,
-        width: 90,
-        height: 90,
+        width: 92,
+        height: 92,
+      );
+    }
+
+    final presetAsset = UserProfileService.getPresetAssetPath(_selectedPhoto);
+    if (presetAsset != null) {
+      return Center(
+        child: Image.asset(
+          presetAsset,
+          width: 62,
+          height: 62,
+          fit: BoxFit.contain,
+        ),
       );
     }
 
@@ -355,8 +459,8 @@ class _UserProfileDialogState extends State<UserProfileDialog> {
     return Center(
       child: SvgPicture.asset(
         'assets/icons/app_icon.svg',
-        width: 90,
-        height: 90,
+        width: 92,
+        height: 92,
         fit: BoxFit.cover,
       ),
     );

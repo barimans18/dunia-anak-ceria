@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'focused_learning_bar.dart';
 
+/// 3-state responsive learning stage layout (DESIGN.md / antislop-layoutmobile):
+/// - Compact Phone (< 540dp): compact stacked Stage Card + 2-column grid
+/// - Medium / Tablet Portrait (540-899dp): centered max-width Stage Card + 3-column grid
+/// - Expanded / Tablet Landscape (>= 900dp): side-by-side 45:55 Stage + Grid
 class ResponsiveStageLayout extends StatelessWidget {
   final Widget stageCard;
   final Widget gridView;
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final VoidCallback onBack;
 
   const ResponsiveStageLayout({
@@ -12,101 +17,93 @@ class ResponsiveStageLayout extends StatelessWidget {
     required this.stageCard,
     required this.gridView,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.onBack,
   });
+
+  static int gridColumnsForWidth(double width) {
+    if (width >= 900) return 4;
+    if (width >= 540) return 3;
+    return 2;
+  }
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final isTabletLandscape = constraints.maxWidth >= 900;
+        final width = constraints.maxWidth;
+        final isExpanded = width >= 900;
+        final isMedium = width >= 540 && width < 900;
+        final horizontalPad = isExpanded ? 24.0 : 16.0;
 
         return Column(
           children: [
-            // Top Navigation & Section Header
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: onBack,
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.amber.shade300),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
-                            blurRadius: 4,
-                          ),
-                        ],
-                      ),
-                      child: const Text('⬅️', style: TextStyle(fontSize: 16)),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF0F172A),
-                          ),
-                        ),
-                        Text(
-                          subtitle,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.grey.shade700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+            FocusedLearningBar(
+              title: title,
+              subtitle: subtitle,
+              onBack: onBack,
             ),
-
-            // Content Area (Adaptive Row or Column)
             Expanded(
-              child: isTabletLandscape
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          flex: 5,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 8, 12),
-                            child: stageCard,
-                          ),
+              child: isExpanded
+                  ? Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1160),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              flex: 45,
+                              child: Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  horizontalPad,
+                                  4,
+                                  10,
+                                  16,
+                                ),
+                                child: SingleChildScrollView(
+                                  child: stageCard,
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              flex: 55,
+                              child: Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  10,
+                                  4,
+                                  horizontalPad,
+                                  16,
+                                ),
+                                child: gridView,
+                              ),
+                            ),
+                          ],
                         ),
-                        Expanded(
-                          flex: 5,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(8, 0, 16, 12),
-                            child: gridView,
-                          ),
-                        ),
-                      ],
+                      ),
                     )
                   : Column(
                       children: [
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: stageCard,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: horizontalPad,
+                          ),
+                          child: isMedium
+                              ? Center(
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 560,
+                                    ),
+                                    child: stageCard,
+                                  ),
+                                )
+                              : stageCard,
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 12),
                         Expanded(
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: horizontalPad,
+                            ),
                             child: gridView,
                           ),
                         ),

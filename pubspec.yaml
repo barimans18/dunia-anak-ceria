@@ -51,6 +51,7 @@ flutter:
 
   assets:
     - assets/icons/
+    - assets/icons/ui/
     - assets/audio/sfx/
     - assets/audio/animals/
     - assets/audio/vehicles/
@@ -59,6 +60,9 @@ flutter:
     - assets/images/animals/
     - assets/images/vehicles/
     - assets/images/fruits/
+    - assets/images/routines/
+    - assets/images/emotions/
+    - assets/images/reading/
     - assets/stories/
     - assets/images/stories/
     - assets/images/stories/somat_pisang/
