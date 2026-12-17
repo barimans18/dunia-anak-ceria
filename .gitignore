@@ -48,3 +48,6 @@ app.*.map.json
 GEMINI_STORY_PROMPT.md
 PROTOTYPE.html
 FLUTTER_EXECUTION_BLUEPRINT.md
+
+# FVM Version Cache
+.fvm/

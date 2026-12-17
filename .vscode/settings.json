@@ -6,5 +6,6 @@
   "java.import.gradle.wrapper.enabled": false,
   "java.autobuild.enabled": false,
   "java.configuration.updateBuildConfiguration": "disabled",
-  "dart.flutterAdditionalArgs": []
+  "dart.flutterAdditionalArgs": [],
+  "dart.flutterSdkPath": ".fvm/versions/3.35.7"
 }
