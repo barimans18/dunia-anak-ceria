@@ -18,6 +18,18 @@ import '../../vehicles/screens/vehicles_screen.dart';
 import '../../voice_mimic/screens/voice_mimic_screen.dart';
 import '../widgets/user_profile_dialog.dart';
 
+class _FeaturedStoryItem {
+  final String title;
+  final String subtitle;
+  final String coverAsset;
+
+  const _FeaturedStoryItem({
+    required this.title,
+    required this.subtitle,
+    required this.coverAsset,
+  });
+}
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -27,6 +39,26 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   String currentView = 'home';
+  late final PageController _storyPageController;
+  int _currentStoryIndex = 0;
+
+  static const List<_FeaturedStoryItem> _featuredStories = [
+    _FeaturedStoryItem(
+      title: 'Pisang Manis untuk Dudung',
+      subtitle: 'Dongeng ceria berbagi buah manis',
+      coverAsset: 'assets/images/stories/somat_pisang/cover.webp',
+    ),
+    _FeaturedStoryItem(
+      title: 'Kue Pisang Milo yang Manis',
+      subtitle: 'Petualangan hangat membuat kue',
+      coverAsset: 'assets/images/stories/milo_kue_pisang/page_5.webp',
+    ),
+    _FeaturedStoryItem(
+      title: 'Pisang Manis Jono dan Sisil',
+      subtitle: 'Kisah persahabatan penuh tawa',
+      coverAsset: 'assets/images/stories/jono_dan_sisil/page_5.webp',
+    ),
+  ];
 
   static const Set<String> _topLevelViews = {
     'home',
@@ -40,9 +72,16 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    _storyPageController = PageController(viewportFraction: 0.92);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkFirstTimeProfilePopup();
     });
+  }
+
+  @override
+  void dispose() {
+    _storyPageController.dispose();
+    super.dispose();
   }
 
   void _checkFirstTimeProfilePopup() {
@@ -67,8 +106,26 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: Colors.transparent,
         body: Column(
           children: [
-            // Show TopKioskBar only on top-level tabs so learning screens have maximum breathing room
-            if (_isTopLevel) const TopKioskBar(),
+            // Show TopKioskBar only on top-level tabs; add subtle header vector ornament on Home
+            if (_isTopLevel)
+              Stack(
+                children: [
+                  const TopKioskBar(),
+                  if (currentView == 'home')
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        child: Opacity(
+                          opacity: 0.72,
+                          child: SvgPicture.asset(
+                            'assets/icons/header_ornament.svg',
+                            fit: BoxFit.cover,
+                            alignment: Alignment.topCenter,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
 
             Expanded(
               child: SafeArea(
@@ -159,99 +216,115 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, constraints) {
         final width = constraints.maxWidth;
         final horizontalPad = width >= 900 ? 32.0 : 16.0;
-        final gridColumns = width >= 900 ? 4 : (width >= 540 ? 3 : 2);
-        final cardAspect = width >= 900 ? 1.15 : (width >= 540 ? 1.12 : 1.08);
+        // 6 uniform activity cards: 2x3 on compact phones, 3x2 on tablets & landscape
+        final gridColumns = width >= 540 ? 3 : 2;
+        final cardAspect = width >= 900 ? 1.52 : (width >= 540 ? 1.12 : 1.02);
 
         return Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1040),
             child: SingleChildScrollView(
               key: const ValueKey('home_dashboard'),
-              padding: EdgeInsets.fromLTRB(
-                horizontalPad,
-                16,
-                horizontalPad,
-                24,
-              ),
+              padding: const EdgeInsets.only(top: 14, bottom: 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Focal Point: Interactive Storybook Featured Card (replaces passive hero)
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+                    child: const Text(
+                      'Buku Cerita',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  // Focal Point: Interactive Storybook Carousel Slider
                   _buildFeaturedStoryCard(width),
 
                   const SizedBox(height: 20),
 
-                  const Text(
-                    'Ayo Bermain & Belajar',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textDark,
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+                    child: const Text(
+                      'Ayo Bermain & Belajar',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textDark,
+                      ),
                     ),
                   ),
 
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
 
-                  // Core Activities Grid (3-state responsive: 2 / 3 / 4 columns)
-                  GridView.count(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    crossAxisCount: gridColumns,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: cardAspect,
-                    children: [
-                      _buildActivityCard(
-                        title: 'Pusat Belajar',
-                        subtitle: 'Satwa, Buah, Kendaraan',
-                        assetPath: 'assets/images/animals/lion.webp',
-                        tintColor: AppColors.storybookTealSoft,
-                        accentColor: AppColors.storybookTeal,
-                        onTap: () => _switchView('learn_hub'),
-                      ),
-                      _buildActivityCard(
-                        title: 'Membaca & Eja',
-                        subtitle: 'Vokal, Suku Kata, A-Z',
-                        assetPath: 'assets/images/reading/buku.webp',
-                        tintColor: AppColors.plumSoft,
-                        accentColor: AppColors.plumInk,
-                        onTap: () => _switchView('reading'),
-                      ),
-                      _buildActivityCard(
-                        title: 'Berhitung 1-10',
-                        subtitle: 'Angka & Balon Ceria',
-                        assetPath: 'assets/icons/ui/ic_numbers.svg',
-                        tintColor: AppColors.daylightSkySoft,
-                        accentColor: AppColors.daylightSky,
-                        onTap: () => _switchView('numbers'),
-                      ),
-                      _buildActivityCard(
-                        title: 'Kartun Interaktif',
-                        subtitle: 'Mobil & Akuarium',
-                        assetPath: 'assets/images/vehicles/rocket.webp',
-                        tintColor: AppColors.storyBerrySoft,
-                        accentColor: AppColors.storyBerry,
-                        onTap: () => _switchView('video'),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  // Creative Studios Section (Menggambar & Mewarnai + Studio Suara)
-                  if (width >= 600)
-                    Row(
+                  // 6 Uniform Core Activity Cards (2x3 mobile, 3x2 tablet/landscape)
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: horizontalPad),
+                    child: GridView.count(
+                      padding: EdgeInsets.zero,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      crossAxisCount: gridColumns,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                      childAspectRatio: cardAspect,
                       children: [
-                        Expanded(child: _buildDrawingStudioBanner()),
-                        const SizedBox(width: 12),
-                        Expanded(child: _buildVoiceStudioBanner()),
+                        _buildActivityCard(
+                          title: 'Pusat Belajar',
+                          subtitle: 'Satwa, Buah, Kendaraan',
+                          assetPath: 'assets/icons/menu_learn.svg',
+                          tintColor: AppColors.storybookTealSoft,
+                          accentColor: AppColors.storybookTeal,
+                          onTap: () => _switchView('learn_hub'),
+                        ),
+                        _buildActivityCard(
+                          title: 'Membaca & Eja',
+                          subtitle: 'Vokal, Suku Kata, A-Z',
+                          assetPath: 'assets/icons/menu_reading.svg',
+                          tintColor: AppColors.plumSoft,
+                          accentColor: AppColors.plumInk,
+                          onTap: () => _switchView('reading'),
+                        ),
+                        _buildActivityCard(
+                          title: 'Menggambar & Mewarnai',
+                          subtitle: 'Mewarnai & Coret Bebas',
+                          assetPath: 'assets/icons/menu_drawing.svg',
+                          tintColor: AppColors.storybookTealSoft,
+                          accentColor: AppColors.storybookTeal,
+                          onTap: () => _switchView('drawing'),
+                        ),
+                        _buildActivityCard(
+                          title: 'Tirukan Suara',
+                          subtitle: 'Rekam & Tebak Suara',
+                          assetPath: 'assets/icons/menu_voice.svg',
+                          tintColor: AppColors.honeySoft,
+                          accentColor: AppColors.honeyInk,
+                          onTap: () => _switchView('mimic'),
+                        ),
+                        _buildActivityCard(
+                          title: 'Berhitung 1-10',
+                          subtitle: 'Angka & Balon Ceria',
+                          assetPath: 'assets/icons/menu_counting.svg',
+                          tintColor: AppColors.daylightSkySoft,
+                          accentColor: AppColors.daylightSky,
+                          onTap: () => _switchView('numbers'),
+                        ),
+                        _buildActivityCard(
+                          title: 'Kartun Interaktif',
+                          subtitle: 'Mobil & Akuarium',
+                          assetPath: 'assets/icons/menu_cartoon.svg',
+                          tintColor: AppColors.storyBerrySoft,
+                          accentColor: AppColors.storyBerry,
+                          onTap: () => _switchView('video'),
+                        ),
                       ],
-                    )
-                  else ...[
-                    _buildDrawingStudioBanner(),
-                    const SizedBox(height: 12),
-                    _buildVoiceStudioBanner(),
-                  ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -264,102 +337,167 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildFeaturedStoryCard(double maxWidth) {
     final isWide = maxWidth >= 600;
 
-    return Semantics(
-      button: true,
-      label: 'Buka Buku Cerita Interaktif',
-      child: BouncyCard(
-        onTap: () => _switchView('stories'),
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: AppColors.honeyBorder, width: 2),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.honeyInk.withValues(alpha: 0.08),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              // Real Storybook Artwork Preview
-              ClipRRect(
-                borderRadius: BorderRadius.circular(20),
-                child: SizedBox(
-                  width: isWide ? 168 : 112,
-                  height: isWide ? 112 : 96,
-                  child: Image.asset(
-                    'assets/images/stories/somat_pisang/cover.webp',
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      color: AppColors.honeySoft,
-                      child: Center(
-                        child: SvgPicture.asset(
-                          'assets/icons/ui/ic_story.svg',
-                          width: 48,
-                          height: 48,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SizedBox(
+          height: isWide ? 148 : 146,
+          child: PageView.builder(
+            controller: _storyPageController,
+            itemCount: _featuredStories.length,
+            onPageChanged: (index) {
+              setState(() => _currentStoryIndex = index);
+            },
+            itemBuilder: (context, index) {
+              final story = _featuredStories[index];
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                child: Semantics(
+                  button: true,
+                  label: 'Buka cerita ${story.title}',
+                  child: BouncyCard(
+                    onTap: () => _switchView('stories'),
+                    child: Container(
+                      padding: EdgeInsets.all(isWide ? 12 : 10),
+                      decoration: BoxDecoration(
+                        color: AppColors.cardBg,
+                        borderRadius: BorderRadius.circular(26),
+                        border: Border.all(
+                          color: AppColors.honeyBorder,
+                          width: 2,
                         ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppColors.honeyInk.withValues(alpha: 0.08),
+                            blurRadius: 14,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(18),
+                            child: SizedBox(
+                              width: isWide ? 156 : 106,
+                              height: double.infinity,
+                              child: Image.asset(
+                                story.coverAsset,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Container(
+                                  color: AppColors.honeySoft,
+                                  child: Center(
+                                    child: SvgPicture.asset(
+                                      'assets/icons/ui/ic_story.svg',
+                                      width: 44,
+                                      height: 44,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  story.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: isWide ? 17 : 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textDark,
+                                    height: 1.15,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  story.subtitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.textMedium,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.honeyAccent,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Text(
+                                    'Baca Cerita',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.cocoaInk,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(
-                      'Buku Cerita',
-                      style: TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textDark,
-                        height: 1.15,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Dengarkan dongeng bergambar & sentuh karakternya.',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textMedium,
-                        height: 1.3,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.honeyAccent,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Text(
-                        'Baca Cerita',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.cocoaInk,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+              );
+            },
           ),
         ),
-      ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(_featuredStories.length, (index) {
+            final isActive = _currentStoryIndex == index;
+            return Semantics(
+              button: true,
+              selected: isActive,
+              label: 'Cerita ${index + 1}',
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  SoundEngine().playClick();
+                  _storyPageController.animateToPage(
+                    index,
+                    duration: const Duration(milliseconds: 260),
+                    curve: Curves.easeOutCubic,
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 6,
+                  ),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    width: isActive ? 24 : 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: isActive
+                          ? AppColors.honeyStrong
+                          : AppColors.borderWarm,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
+        ),
+      ],
     );
   }
 
@@ -379,7 +517,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: BouncyCard(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: AppColors.cardBg,
             borderRadius: BorderRadius.circular(24),
@@ -393,21 +531,24 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 64,
                 decoration: BoxDecoration(
                   color: tintColor,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(18),
                 ),
-                child: Center(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
                   child: isSvg
                       ? SvgPicture.asset(
                           assetPath,
-                          width: 42,
-                          height: 42,
+                          width: 64,
+                          height: 64,
                           fit: BoxFit.contain,
                         )
-                      : Image.asset(
-                          assetPath,
-                          width: 46,
-                          height: 46,
-                          fit: BoxFit.contain,
+                      : Center(
+                          child: Image.asset(
+                            assetPath,
+                            width: 46,
+                            height: 46,
+                            fit: BoxFit.contain,
+                          ),
                         ),
                 ),
               ),
@@ -418,7 +559,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 15,
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: AppColors.textDark,
                 ),
@@ -433,176 +574,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
                   color: accentColor,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDrawingStudioBanner() {
-    return Semantics(
-      button: true,
-      label: 'Buka Menggambar dan Mewarnai',
-      child: BouncyCard(
-        onTap: () => _switchView('drawing'),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: AppColors.storybookTealBorder, width: 1.5),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: AppColors.storybookTealSoft,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.palette_rounded,
-                    size: 30,
-                    color: AppColors.storybookTeal,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Menggambar & Mewarnai',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textDark,
-                      ),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      'Mewarnai gambar, coret bebas & galeri',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textMedium,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.honeySoft,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Text(
-                  'Buka',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.honeyInk,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildVoiceStudioBanner() {
-    return Semantics(
-      button: true,
-      label: 'Buka Studio Tirukan Suara',
-      child: BouncyCard(
-        onTap: () => _switchView('mimic'),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: AppColors.cardBg,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: AppColors.borderWarm, width: 1.5),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: AppColors.honeySoft,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Center(
-                  child: SvgPicture.asset(
-                    'assets/icons/ui/nav_voice.svg',
-                    width: 32,
-                    height: 32,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Studio Tirukan Suara',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textDark,
-                      ),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      'Rekam suaramu & coba nada lucu',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.textMedium,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceSand,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Text(
-                  'Coba',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textDark,
-                  ),
                 ),
               ),
             ],
@@ -886,9 +857,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected
-                        ? AppColors.honeyInk
-                        : AppColors.textMedium,
+                    color:
+                        isSelected ? AppColors.honeyInk : AppColors.textMedium,
                   ),
                 ),
               ],

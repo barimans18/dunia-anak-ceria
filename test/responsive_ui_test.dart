@@ -271,4 +271,53 @@ void main() {
       tester.view.resetDevicePixelRatio();
     },
   );
+
+  testWidgets(
+    'Redesigned Home Dashboard carousel, header ornament, and 6-card grid work cleanly across phone and tablet',
+    (WidgetTester tester) async {
+      for (final size in [
+        const Size(360, 740),
+        const Size(700, 1024),
+        const Size(1024, 768),
+      ]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1.0;
+
+        await tester.pumpWidget(wrap(HomeScreen(key: ValueKey(size))));
+        await tester.pumpAndSettle();
+
+        // Story carousel first slide visible
+        expect(find.text('Pisang Manis untuk Dudung'), findsOneWidget);
+        expect(find.text('Baca Cerita'), findsWidgets);
+
+        // Swipe carousel to slide 2 and slide 3 (proportional to viewport width)
+        final swipeDx = -(size.width * 0.65);
+        await tester.drag(find.byType(PageView), Offset(swipeDx, 0));
+        await tester.pumpAndSettle();
+        expect(find.text('Kue Pisang Milo yang Manis'), findsOneWidget);
+
+        await tester.drag(find.byType(PageView), Offset(swipeDx, 0));
+        await tester.pumpAndSettle();
+        expect(find.text('Pisang Manis Jono dan Sisil'), findsOneWidget);
+
+        // All 6 uniform activity cards present
+        expect(find.text('Pusat Belajar'), findsOneWidget);
+        expect(find.text('Membaca & Eja'), findsOneWidget);
+        expect(find.text('Berhitung 1-10'), findsOneWidget);
+        expect(find.text('Kartun Interaktif'), findsOneWidget);
+        expect(find.text('Menggambar & Mewarnai'), findsOneWidget);
+        expect(find.text('Tirukan Suara'), findsOneWidget);
+
+        expect(tester.takeException(), isNull);
+      }
+
+      // Tap story card navigates to StoryListScreen
+      await tester.tap(find.text('Pisang Manis Jono dan Sisil'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byType(StoryListScreen), findsOneWidget);
+
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    },
+  );
 }

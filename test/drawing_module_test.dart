@@ -246,6 +246,8 @@ void main() {
 
       // 1. Enter Drawing module from Home Dashboard
       expect(find.text('Menggambar & Mewarnai'), findsOneWidget);
+      await tester.ensureVisible(find.text('Menggambar & Mewarnai'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Menggambar & Mewarnai'));
       await tester.pumpAndSettle();
 
