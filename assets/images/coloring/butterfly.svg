@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  
+  <path id="sayap_atas_kiri" d="M190 135 C135 55, 45 65, 55 130 C62 165, 135 165, 190 155 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="sayap_atas_kanan" d="M210 135 C265 55, 355 65, 345 130 C338 165, 265 165, 210 155 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="sayap_bawah_kiri" d="M190 160 C130 165, 75 205, 105 245 C130 270, 175 230, 190 185 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="sayap_bawah_kanan" d="M210 160 C270 165, 325 205, 295 245 C270 270, 225 230, 210 185 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <circle id="corak_kiri" cx="115" cy="118" r="20" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" />
+  <circle id="corak_kanan" cx="285" cy="118" r="20" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" />
+  
+  <rect id="badan_kupu" x="188" y="105" width="24" height="125" rx="12" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  <circle id="kepala_kupu" cx="200" cy="92" r="20" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  
+  <path d="M192 74 Q175 45 165 52 M208 74 Q225 45 235 52" stroke="#1E293B" stroke-width="5" stroke-linecap="round" fill="none" />
+</svg>

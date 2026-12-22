@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  
+  <path id="api_roket" d="M168 245 C160 275, 185 305, 200 310 C215 305, 240 275, 232 245 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="sayap_kiri_roket" d="M148 165 L95 225 L152 225 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  <path id="sayap_kanan_roket" d="M252 165 L305 225 L248 225 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="badan_roket" d="M152 95 C142 145, 145 205, 160 245 L240 245 C255 205, 258 145, 248 95 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="ujung_roket" d="M152 95 C165 45, 188 22, 200 22 C212 22, 235 45, 248 95 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <circle id="bingkai_jendela" cx="200" cy="148" r="34" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  <circle id="kaca_jendela" cx="200" cy="148" r="22" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" />
+</svg>

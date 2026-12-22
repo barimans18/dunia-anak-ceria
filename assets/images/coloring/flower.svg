@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" width="360" height="320">
+  
+  <rect id="batang_bunga" x="172" y="160" width="16" height="140" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  
+  <path id="daun_kiri" d="M172 225 C135 205, 100 220, 105 245 C125 258, 155 248, 172 238 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  <path id="daun_kanan" d="M188 210 C225 190, 260 205, 255 230 C235 243, 205 233, 188 223 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <ellipse id="kelopak_atas" cx="180" cy="52" rx="26" ry="38" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  <ellipse id="kelopak_bawah" cx="180" cy="178" rx="26" ry="38" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  <ellipse id="kelopak_kiri" cx="116" cy="115" rx="38" ry="26" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  <ellipse id="kelopak_kanan" cx="244" cy="115" rx="38" ry="26" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  
+  <circle id="tengah_bunga" cx="180" cy="115" r="42" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  
+  <circle cx="166" cy="108" r="5" fill="#1E293B" />
+  <circle cx="194" cy="108" r="5" fill="#1E293B" />
+  <path d="M168 124 Q180 135 192 124" stroke="#1E293B" stroke-width="4" stroke-linecap="round" fill="none" />
+</svg>

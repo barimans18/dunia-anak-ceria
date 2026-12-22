@@ -21,6 +21,8 @@ dependencies:
   # UI, Fonts & Responsiveness
   google_fonts: ^6.2.1
   flutter_svg: ^2.0.10+1
+  xml: ^6.5.0
+  path_drawing: ^1.0.1
 
   # State Management & Storage
   flutter_riverpod: ^2.5.1
@@ -63,6 +65,7 @@ flutter:
     - assets/images/routines/
     - assets/images/emotions/
     - assets/images/reading/
+    - assets/images/coloring/
     - assets/stories/
     - assets/images/stories/
     - assets/images/stories/somat_pisang/

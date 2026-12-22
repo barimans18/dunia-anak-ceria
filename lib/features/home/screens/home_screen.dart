@@ -6,6 +6,7 @@ import '../../../core/services/user_profile_service.dart';
 import '../../../shared/widgets/bouncy_card.dart';
 import '../../../shared/widgets/top_kiosk_bar.dart';
 import '../../animals/screens/animals_screen.dart';
+import '../../drawing/screens/drawing_screen.dart';
 import '../../emotions/screens/emotions_screen.dart';
 import '../../fruits/screens/fruits_screen.dart';
 import '../../interactive_cartoon/screens/interactive_cartoon_list_screen.dart';
@@ -140,6 +141,11 @@ class _HomeScreenState extends State<HomeScreen> {
           key: const ValueKey('stories'),
           onBack: () => _switchView('home'),
         );
+      case 'drawing':
+        return DrawingScreen(
+          key: const ValueKey('drawing'),
+          onBack: () => _switchView('home'),
+        );
       case 'learn_hub':
         return _buildLearnHub();
       case 'home':
@@ -232,8 +238,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   const SizedBox(height: 14),
 
-                  // Secondary Horizontal Tile: Studio Suara
-                  _buildVoiceStudioBanner(),
+                  // Creative Studios Section (Menggambar & Mewarnai + Studio Suara)
+                  if (width >= 600)
+                    Row(
+                      children: [
+                        Expanded(child: _buildDrawingStudioBanner()),
+                        const SizedBox(width: 12),
+                        Expanded(child: _buildVoiceStudioBanner()),
+                      ],
+                    )
+                  else ...[
+                    _buildDrawingStudioBanner(),
+                    const SizedBox(height: 12),
+                    _buildVoiceStudioBanner(),
+                  ],
                 ],
               ),
             ),
@@ -424,6 +442,91 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Widget _buildDrawingStudioBanner() {
+    return Semantics(
+      button: true,
+      label: 'Buka Menggambar dan Mewarnai',
+      child: BouncyCard(
+        onTap: () => _switchView('drawing'),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            color: AppColors.cardBg,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: AppColors.storybookTealBorder, width: 1.5),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: AppColors.storybookTealSoft,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: const Center(
+                  child: Icon(
+                    Icons.palette_rounded,
+                    size: 30,
+                    color: AppColors.storybookTeal,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Menggambar & Mewarnai',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Mewarnai gambar, coret bebas & galeri',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.textMedium,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.honeySoft,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Text(
+                  'Buka',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.honeyInk,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildVoiceStudioBanner() {
     return Semantics(
       button: true,
@@ -461,6 +564,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   children: [
                     Text(
                       'Studio Tirukan Suara',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
@@ -470,6 +575,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     SizedBox(height: 2),
                     Text(
                       'Rekam suaramu & coba nada lucu',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,

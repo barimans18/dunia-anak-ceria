@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280">
+  
+  <path id="sayap_atas_pesawat" d="M175 110 L145 58 L205 58 L225 110 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="ekor_pesawat" d="M75 125 L45 72 L85 72 L112 125 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="badan_pesawat" d="M65 135 C65 115, 95 108, 260 108 C320 108, 355 125, 355 148 C355 170, 315 182, 255 182 L105 182 C75 182, 65 162, 65 135 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="sayap_bawah_pesawat" d="M180 155 L135 222 L195 222 L238 155 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="kokpit_pesawat" d="M275 115 L312 118 C328 122, 336 132, 338 142 L275 142 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round" />
+  <circle id="jendela_1" cx="155" cy="134" r="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" />
+  <circle id="jendela_2" cx="195" cy="134" r="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" />
+  <circle id="jendela_3" cx="235" cy="134" r="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" />
+</svg>

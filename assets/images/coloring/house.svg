@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  
+  <rect id="cerobong_rumah" x="265" y="55" width="34" height="65" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  
+  <rect id="dinding_rumah" x="95" y="140" width="210" height="135" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  
+  <polygon id="atap_rumah" points="200,42 68,145 332,145" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="pintu_rumah" d="M172 275 L172 195 C172 178, 228 178, 228 195 L228 275 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <rect id="jendela_kiri" x="115" y="175" width="40" height="42" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" />
+  <rect id="jendela_kanan" x="245" y="175" width="40" height="42" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" />
+  
+  <circle cx="215" cy="235" r="5" fill="#1E293B" />
+</svg>

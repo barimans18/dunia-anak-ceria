@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320" width="400" height="320">
+  
+  <path id="telinga_kiri" d="M125 95 C65 65, 35 125, 55 185 C70 225, 115 210, 130 175 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="telinga_kanan" d="M275 95 C335 65, 365 125, 345 185 C330 225, 285 210, 270 175 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <rect id="kaki_kiri" x="128" y="220" width="46" height="72" rx="18" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  
+  <rect id="kaki_kanan" x="226" y="220" width="46" height="72" rx="18" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  
+  <ellipse id="badan_gajah" cx="200" cy="200" rx="88" ry="68" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  
+  <ellipse id="perut_gajah" cx="200" cy="215" rx="52" ry="38" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" />
+  
+  <circle id="kepala_gajah" cx="200" cy="118" r="68" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  
+  <path id="belalai_gajah" d="M180 128 C180 175, 175 210, 200 220 C220 228, 232 212, 224 195 C218 182, 212 195, 206 190 C200 185, 218 160, 218 128 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <circle cx="172" cy="108" r="7" fill="#1E293B" />
+  <circle cx="228" cy="108" r="7" fill="#1E293B" />
+  <circle cx="170" cy="105" r="2.5" fill="#FFFFFF" />
+  <circle cx="226" cy="105" r="2.5" fill="#FFFFFF" />
+</svg>

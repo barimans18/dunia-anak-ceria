@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280">
+  
+  <path id="sirip_punggung_hiu" d="M170 90 C180 35, 225 35, 230 92 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="ekor_hiu" d="M95 145 L35 85 C45 125, 45 165, 35 205 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="sirip_belakang_hiu" d="M150 185 L125 220 L175 195 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="badan_hiu" d="M85 145 C110 85, 280 75, 355 140 C340 165, 315 170, 290 165 C295 182, 320 188, 340 185 C280 215, 115 205, 85 145 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="perut_hiu" d="M105 162 C155 198, 265 202, 328 184 C290 185, 285 172, 290 165 C235 168, 155 168, 105 162 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round" />
+  
+  <path id="sirip_depan_hiu" d="M210 175 L180 232 L240 185 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <circle cx="305" cy="126" r="9" fill="#1E293B" />
+  <circle cx="302" cy="123" r="3" fill="#FFFFFF" />
+  <path d="M255 130 L255 152 M267 130 L267 152" stroke="#1E293B" stroke-width="5" stroke-linecap="round" />
+</svg>

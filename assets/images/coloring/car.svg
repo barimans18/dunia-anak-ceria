@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280" width="400" height="280">
+  
+  <path id="bodi_mobil" d="M40 165 C40 140, 60 130, 90 130 L310 130 C340 130, 360 145, 360 170 L360 205 C360 218, 350 225, 335 225 L65 225 C50 225, 40 218, 40 205 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="atap_mobil" d="M95 130 L125 68 C132 54, 148 48, 168 48 L242 48 C262 48, 278 55, 286 70 L312 130 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="kaca_kanan" d="M210 64 L245 64 C258 64, 268 70, 274 82 L292 120 L210 120 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round" />
+  
+  <path id="kaca_kiri" d="M118 120 L138 78 C143 68, 152 64, 165 64 L196 64 L196 120 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" stroke-linejoin="round" />
+  
+  <ellipse id="lampu_depan" cx="350" cy="162" rx="12" ry="16" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" />
+  
+  <circle id="ban_kiri" cx="115" cy="222" r="36" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  <circle id="velg_kiri" cx="115" cy="222" r="16" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" />
+  
+  <circle id="ban_kanan" cx="285" cy="222" r="36" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  <circle id="velg_kanan" cx="285" cy="222" r="16" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" />
+</svg>

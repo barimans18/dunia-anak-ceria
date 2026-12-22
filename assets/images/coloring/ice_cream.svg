@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 320" width="360" height="320">
+  
+  <polygon id="cone_eskrim" points="122,165 238,165 180,300" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <path id="scoop_bawah" d="M112 165 C102 125, 135 95, 180 95 C225 95, 258 125, 248 165 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" stroke-linejoin="round" />
+  
+  <circle id="scoop_atas" cx="180" cy="82" r="52" fill="#FFFFFF" stroke="#1E293B" stroke-width="6" />
+  
+  <circle id="ceri_eskrim" cx="180" cy="26" r="16" fill="#FFFFFF" stroke="#1E293B" stroke-width="5" />
+  
+  <path d="M145 190 L205 235 M215 190 L155 235" stroke="#1E293B" stroke-width="4" stroke-linecap="round" />
+</svg>
