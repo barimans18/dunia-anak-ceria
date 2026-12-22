@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/sound_engine.dart';
 import '../../../core/services/user_profile_service.dart';
+import '../../../core/utils/double_back_guard.dart';
 import '../../../shared/widgets/bouncy_card.dart';
 import '../../../shared/widgets/top_kiosk_bar.dart';
 import '../../animals/screens/animals_screen.dart';
@@ -41,6 +43,17 @@ class _HomeScreenState extends State<HomeScreen> {
   String currentView = 'home';
   late final PageController _storyPageController;
   int _currentStoryIndex = 0;
+  final DoubleBackGuard _backGuard = DoubleBackGuard();
+  bool _isCartoonPlaying = false;
+
+  static const Set<String> _learnHubSubViews = {
+    'animals',
+    'vehicles',
+    'fruits',
+    'reading',
+    'routines',
+    'emotions',
+  };
 
   static const List<_FeaturedStoryItem> _featuredStories = [
     _FeaturedStoryItem(
@@ -93,54 +106,99 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _switchView(String view) {
     SoundEngine().playClick();
-    setState(() => currentView = view);
+    _backGuard.reset();
+    setState(() {
+      currentView = view;
+      if (view != 'video') {
+        _isCartoonPlaying = false;
+      }
+    });
+  }
+
+  void _handleSystemBack() {
+    // Child screens with their own PopScope handle back directly
+    if (currentView == 'drawing') return;
+    if (currentView == 'video' && _isCartoonPlaying) return;
+
+    // On Home: require 2 back presses within 2 seconds to exit the app
+    if (currentView == 'home') {
+      final shouldExit = _backGuard.handleBackPress(
+        context,
+        message: 'Tekan sekali lagi untuk keluar',
+      );
+      if (shouldExit) {
+        SystemNavigator.pop();
+      }
+      return;
+    }
+
+    // On all other menus and features: require 2 back presses to return
+    final shouldReturn = _backGuard.handleBackPress(
+      context,
+      message: 'Tekan sekali lagi untuk kembali',
+    );
+    if (!shouldReturn) return;
+
+    if (_learnHubSubViews.contains(currentView)) {
+      _switchView('learn_hub');
+    } else {
+      _switchView('home');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: AppColors.mainGradient,
-      ),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: Column(
-          children: [
-            // Show TopKioskBar only on top-level tabs; add subtle header vector ornament on Home
-            if (_isTopLevel)
-              Stack(
-                children: [
-                  const TopKioskBar(),
-                  if (currentView == 'home')
-                    Positioned.fill(
-                      child: IgnorePointer(
-                        child: Opacity(
-                          opacity: 0.72,
-                          child: SvgPicture.asset(
-                            'assets/icons/header_ornament.svg',
-                            fit: BoxFit.cover,
-                            alignment: Alignment.topCenter,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) {
+          _handleSystemBack();
+        }
+      },
+      child: Container(
+        decoration: const BoxDecoration(
+          gradient: AppColors.mainGradient,
+        ),
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: Column(
+            children: [
+              // Show TopKioskBar only on top-level tabs; add subtle header vector ornament on Home
+              if (_isTopLevel)
+                Stack(
+                  children: [
+                    const TopKioskBar(),
+                    if (currentView == 'home')
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: Opacity(
+                            opacity: 0.72,
+                            child: SvgPicture.asset(
+                              'assets/icons/header_ornament.svg',
+                              fit: BoxFit.cover,
+                              alignment: Alignment.topCenter,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
+                  ],
+                ),
 
-            Expanded(
-              child: SafeArea(
-                top: !_isTopLevel,
-                bottom: !_isTopLevel,
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
-                  child: _buildCurrentView(),
+              Expanded(
+                child: SafeArea(
+                  top: !_isTopLevel,
+                  bottom: !_isTopLevel,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    child: _buildCurrentView(),
+                  ),
                 ),
               ),
-            ),
 
-            // Hide BottomNav inside focused learning activities to prevent accidental taps
-            if (_isTopLevel) _buildBottomNav(),
-          ],
+              // Hide BottomNav inside focused learning activities to prevent accidental taps
+              if (_isTopLevel) _buildBottomNav(),
+            ],
+          ),
         ),
       ),
     );
@@ -187,6 +245,11 @@ class _HomeScreenState extends State<HomeScreen> {
         return InteractiveCartoonListScreen(
           key: const ValueKey('video'),
           onBack: () => _switchView('home'),
+          onCartoonActiveChanged: (active) {
+            if (mounted) {
+              setState(() => _isCartoonPlaying = active);
+            }
+          },
         );
       case 'mimic':
         return VoiceMimicScreen(

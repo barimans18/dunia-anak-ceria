@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/sound_engine.dart';
+import '../../../core/utils/double_back_guard.dart';
 import '../../../shared/widgets/bouncy_card.dart';
 import 'interactive_aquarium_screen.dart';
 import 'interactive_cartoon_screen.dart';
@@ -8,8 +9,13 @@ import 'interactive_cartoon_screen.dart';
 /// Layar Daftar Pilihan Kartun Interaktif (Warm Storybook)
 class InteractiveCartoonListScreen extends StatefulWidget {
   final VoidCallback onBack;
+  final ValueChanged<bool>? onCartoonActiveChanged;
 
-  const InteractiveCartoonListScreen({super.key, required this.onBack});
+  const InteractiveCartoonListScreen({
+    super.key,
+    required this.onBack,
+    this.onCartoonActiveChanged,
+  });
 
   @override
   State<InteractiveCartoonListScreen> createState() =>
@@ -19,25 +25,54 @@ class InteractiveCartoonListScreen extends StatefulWidget {
 class _InteractiveCartoonListScreenState
     extends State<InteractiveCartoonListScreen> {
   String? _selectedCartoon;
+  final DoubleBackGuard _backGuard = DoubleBackGuard();
 
   void _openCartoon(String cartoonKey) {
     SoundEngine().playClick();
+    _backGuard.reset();
     setState(() => _selectedCartoon = cartoonKey);
+    widget.onCartoonActiveChanged?.call(true);
   }
 
   void _closeCartoon() {
     SoundEngine().playClick();
+    _backGuard.reset();
     setState(() => _selectedCartoon = null);
+    widget.onCartoonActiveChanged?.call(false);
   }
 
   @override
   Widget build(BuildContext context) {
     if (_selectedCartoon == 'car') {
-      return InteractiveCartoonScreen(onBack: _closeCartoon);
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          if (_backGuard.handleBackPress(
+            context,
+            message: 'Tekan sekali lagi untuk kembali',
+          )) {
+            _closeCartoon();
+          }
+        },
+        child: InteractiveCartoonScreen(onBack: _closeCartoon),
+      );
     }
 
     if (_selectedCartoon == 'aquarium') {
-      return InteractiveAquariumScreen(onBack: _closeCartoon);
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          if (_backGuard.handleBackPress(
+            context,
+            message: 'Tekan sekali lagi untuk kembali',
+          )) {
+            _closeCartoon();
+          }
+        },
+        child: InteractiveAquariumScreen(onBack: _closeCartoon),
+      );
     }
 
     return LayoutBuilder(

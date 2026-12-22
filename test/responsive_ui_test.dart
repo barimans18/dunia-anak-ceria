@@ -320,4 +320,59 @@ void main() {
       tester.view.resetDevicePixelRatio();
     },
   );
+
+  testWidgets(
+    'Back on Home requires double press with SnackBar before exiting app, and returns to Home from sub-tabs',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      bool didExitApp = false;
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'SystemNavigator.pop') {
+          didExitApp = true;
+        }
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+
+      await tester.pumpWidget(wrap(const HomeScreen()));
+      await tester.pumpAndSettle();
+
+      // Navigate to Learn Hub: 1st back shows SnackBar, 2nd back returns to Home
+      await tester.tap(find.text('Belajar'));
+      await tester.pumpAndSettle();
+      expect(find.text('Pilih Topik Belajar'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.text('Tekan sekali lagi untuk kembali'), findsOneWidget);
+      expect(find.text('Pilih Topik Belajar'), findsOneWidget);
+      expect(didExitApp, isFalse);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('Ayo Bermain & Belajar'), findsOneWidget);
+      expect(didExitApp, isFalse);
+
+      // First back press on Home shows exit SnackBar and does NOT exit
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.text('Tekan sekali lagi untuk keluar'), findsOneWidget);
+      expect(didExitApp, isFalse);
+
+      // Second back press within 2 seconds exits the app
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(didExitApp, isTrue);
+
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

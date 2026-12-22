@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/services/drawing_history_service.dart';
 import '../../../core/services/sound_engine.dart';
+import '../../../core/utils/double_back_guard.dart';
 import '../../../shared/widgets/bouncy_card.dart';
 import '../models/drawing_models.dart';
 import '../widgets/free_draw_canvas.dart';
@@ -28,6 +29,7 @@ class _DrawingScreenState extends State<DrawingScreen> {
   final GlobalKey _freeDrawCanvasKey = GlobalKey();
   final ScrollController _paletteScrollController = ScrollController();
   final ScrollController _templateScrollController = ScrollController();
+  final DoubleBackGuard _backGuard = DoubleBackGuard();
 
   // 0: Mewarnai (Tap-to-Fill), 1: Gambar Bebas (Free Draw), 2: Riwayat
   int _selectedTab = 0;
@@ -564,6 +566,21 @@ class _DrawingScreenState extends State<DrawingScreen> {
     }
   }
 
+  Future<void> _handleSystemBackPressed() async {
+    if (_hasAnyUnsavedWork) {
+      await _handleBackPressed();
+      return;
+    }
+
+    final shouldReturn = _backGuard.handleBackPress(
+      context,
+      message: 'Tekan sekali lagi untuk kembali',
+    );
+    if (shouldReturn && mounted) {
+      widget.onBack();
+    }
+  }
+
   Future<void> _handleBackPressed() async {
     SoundEngine().playClick();
     if (!_hasAnyUnsavedWork) {
@@ -621,10 +638,10 @@ class _DrawingScreenState extends State<DrawingScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: !_hasAnyUnsavedWork,
+      canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
-          _handleBackPressed();
+          _handleSystemBackPressed();
         }
       },
       child: LayoutBuilder(
